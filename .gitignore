@@ -3,3 +3,4 @@ LPRNet_Pytorch/data/train/
 LPRNet_Pytorch/data/validation/
 LPRNet_Pytorch/data/__pycache__/
 LPRNet_Pytorch/model/__pycache__/
+rtai_virtEnv/

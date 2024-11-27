@@ -1,58 +1,76 @@
 # Efficient Vehicle Plate Recognition
 
-This is the course project for CSC591/791: Real-time AI, instructed by Dr. Xipeng Shen.
+This is the course project for **CSC591/791: Real-time AI**, instructed by **Dr. Xipeng Shen**.
 
-## Project Overview
+## File Structure
 
-In this project, you are expected to optimize an existing DNN model, LPRNet, to efficiently recognize vehicle plates. Your optimization should aim to reduce the model size and improve its running speed while maintaining high accuracy.
+- **CourseProject_LPRNet.pdf**: Detailed project problem statement shared by Dr. Shen.
+- **report.pdf**: My report with optimizations and answers to the required questions asked in the project.
+- **efficient_vehicle_recognition.ipynb**: All-in-one Jupyter notebook for optimizations, data analysis and visualization!
+- **latex_report**: Folder containing LaTeX report files
+  - **main.tex**: Main LaTeX file for the report
+  - **rough.txt**: Rough notes for the report
+- **LPRNet_Pytorch**: LPRNet implementation in PyTorch [Git Link](https://github.com/sirius-ai/LPRNet_Pytorch) shared by Dr. Shen in the project problem statement PDF.
+  - **ccpd**: Dataset folder
+    - **CCPD2019.zip**: Compressed CCPD dataset [Link](https://drive.google.com/file/d/1rdEsCUcIUaYOVRkx5IMTRNA7PcGMmSgc/view)
+    - **ccpd_dataset**: [Dataset Link](https://github.com/detectRecog/CCPD)
+- **data**: Data preprocessing utilities and images
+	- **train**: A collection of images from CCPD, post-processed for entry into LPRNet
+	- **validation**: A collection of images from CCPD, post-processed for validation
+	- **test**: A collection of images from CCPD, post-processed for testing
+  - **model**: Model architecture code
+  - **test_LPRNet.py**: Script for testing the model
+  - **train_LPRNet.py**: Script for training the model
+  - **weights**: Pre-trained weights or checkpoints
+- **requirements.txt**: python packages required for this project.
 
-## Resources
+## For the TA/Grader
+### 1. Clone the Repository
+```bash
+git clone https://github.ncsu.edu/schundu3/RTAI
+cd RTAI
+```
 
-You can find the LPRNet model and its training and testing scripts [here](#).
+### 2. Download the Dataset
+Download `CCPD2019.zip` into the `ccpd` folder as mentioned in the file structure above.
 
-## Allowed Tools
+### 3. Set Up the Virtual Environment
+Activate the virtual environment to ensure all necessary tools are available:
+```bash
+python3 -m venv rtai_virtEnv
+source rtai_virtEnv/bin/activate
+pip install -r requirements.txt
+```
 
-You may use any optimizations and tools. Some example tools include:
+### 4. Prepare the Data
+Create the required directories and preprocess the data:
+```bash
+mkdir -p LPRNet_Pytorch/data/train LPRNet_Pytorch/data/validation
+cd LPRNet_Pytorch/data
+python preprocess.py
+cd ..
+```
+
+### 5. Train the Model
+Run the training script to generate a new `.pth` file under the `weights` directory:
+```bash
+python train_LPRNet.py
+```
+Optionally, rename the latest `.pth` file to `LPRNet_courseProject_base.pth`.
+
+### 6. Run the Jupyter Notebook
+Execute the `efficient_vehicle_recognition.ipynb` notebook cell by cell, following the sections and comments provided.
+
+## Tools Used
+
 - TVM
-- LiteRT (for Android devices)
-- XGen
-- TensorFlow
 - PyTorch
-- MNN
-- NNI
-- TensorRT
 
 ## Metrics
+- **Quality**: Used test accuracy as the metric of quality.
+- **Speed**: Measured inference speed ARC (cluster at NC State managed by Dr. Frank Mueller) GPUs.
+- **Size**: The size of the model (interms of nnzs, and size of ONNX file).
 
-### Quality
-- Use test accuracy as the metric of quality.
-
-### Speed
-- Measure inference speed on either:
-	- Google Colab
-	- A cellphone (using tools like XGEN, MNN, NNAPI)
-
-### Size
-- The size of the model refers to the size of the ONNX file of the DNN model.
-
-## Submission Requirements
-
-### Report
-- Describe the original DNN model used.
-- Detail the optimizations applied to improve accuracy, speed, and space efficiency.
-- Compare the performance (accuracy, speed, size) of the original and optimized models.
-- Share lessons learned through the project.
-- Provide a link to your GitHub repository containing all scripts and a README with repository structure and testing instructions.
-- Submit the report in PDF format.
-
-### Rubric
-- Overall clarity and completeness of the report: 30 points
-- Experiments: 40 points
-	- Include trials of at least two model optimizations to reduce model size.
-	- Include at least two MLC optimizations to improve model speed.
-	- Provide detailed descriptions of the effects of each optimization.
-
-## Instructions for Graders
-
-- Follow the README in the GitHub repository to test the DNN model and measure inference speed.
-
+## Report
+- Please refer to `report.pdf` for the detailed project report.
+- The LaTeX source files for the report can be found in the `latex_report` directory.

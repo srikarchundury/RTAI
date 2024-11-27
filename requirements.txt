@@ -1,0 +1,10 @@
+mlc-ai-cpu @ https://mlc.ai/wheels
+opencv-python
+matplotlib
+numpy
+torch
+torchvision
+tqdm
+imutils
+brevitas
+gdown

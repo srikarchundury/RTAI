@@ -48,7 +48,7 @@ def adjust_learning_rate(optimizer, cur_epoch, base_lr, lr_schedule):
 
 def get_parser():
     parser = argparse.ArgumentParser(description='parameters to train net')
-    parser.add_argument('--max_epoch', default=10, help='epoch to train the network')
+    parser.add_argument('--max_epoch', default=15, help='epoch to train the network')
     parser.add_argument('--img_size', default=[94, 24], help='the image size')
     parser.add_argument('--train_img_dirs', default="./data/train", help='the train images path')
     parser.add_argument('--test_img_dirs', default="./data/validation", help='the test images path')
@@ -59,7 +59,9 @@ def get_parser():
     parser.add_argument('--test_batch_size', default=120, help='testing batch size.')
     parser.add_argument('--phase_train', default=True, type=bool, help='train or test phase flag.')
     parser.add_argument('--num_workers', default=8, type=int, help='Number of workers used in dataloading')
-    parser.add_argument('--cuda', default=False, type=bool, help='Use cuda to train model')
+
+    parser.add_argument('--cuda', default=True, type=bool, help='Use cuda to train model')
+
     parser.add_argument('--resume_epoch', default=0, type=int, help='resume iter for retraining')
     parser.add_argument('--save_interval', default=2000, type=int, help='interval for save model state dict')
     parser.add_argument('--test_interval', default=2000, type=int, help='interval for evaluate')
@@ -71,6 +73,8 @@ def get_parser():
     # parser.add_argument('--pretrained_model', default='', help='pretrained base model')
 
     args = parser.parse_args()
+
+    print("Using GPU: {}".format(args.cuda))
 
     return args
 
