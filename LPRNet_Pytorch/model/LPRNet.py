@@ -22,6 +22,10 @@ class LPRNet(nn.Module):
         self.phase = phase
         self.lpr_max_len = lpr_max_len
         self.class_num = class_num
+
+        self.avg_pool_1 = nn.AvgPool2d(kernel_size=5, stride=5)
+        self.avg_pool_2 = nn.AvgPool2d(kernel_size=(4, 10), stride=(4, 2))
+
         self.backbone = nn.Sequential(
             nn.Conv2d(in_channels=3, out_channels=64, kernel_size=3, stride=1), # 0
             nn.BatchNorm2d(num_features=64),
@@ -65,9 +69,9 @@ class LPRNet(nn.Module):
         global_context = list()
         for i, f in enumerate(keep_features):
             if i in [0, 1]:
-                f = nn.AvgPool2d(kernel_size=5, stride=5)(f)
+                f = self.avg_pool_1(f)
             if i in [2]:
-                f = nn.AvgPool2d(kernel_size=(4, 10), stride=(4, 2))(f)
+                f = self.avg_pool_2(f)
             f_pow = torch.pow(f, 2)
             f_mean = torch.mean(f_pow)
             f = torch.div(f, f_mean)
