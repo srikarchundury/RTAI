@@ -13,9 +13,10 @@ Python Tools used: PyTorch, TVM
 References: All Dr. Shen's in-class colab notebook readings, my homework solutions.
 Analysis done using 3 metrics: Accuracy, Size (nnzs, and size of ONNX file), and latency (test_batch_size of 120) i.e. inference speed.
 
-Optimizations performed for size: fine-grained pruning, structured channel pruning, quantization changing bit-widths (tried 2, 4, 8) (used PyTorch, like in homework_2 and homework_3)
-Optimizations performed for speed: tiling, loop unrolling, operator fusion (used TVM, as learnt in the first half of the course and homework_1)
-Experimental Setup: Inference on 2 different GPUs, one A4000 and one p4000 (mimicing smaller GPUs as for mobile devices). Trained LPRNet on A4000.
+Optimizations performed for size: fine-grained pruning, structured channel pruning, quantization changing bit-widths (tried 2, 4, 8) (used PyTorch, like in homework_2 and homework_3).
+Optimizations performed for speed: kernel/operator fusion, quantization using pytorch automatically, mixed-precision inference.
+Experimental Setup: Used a4000 from ARC cluster in the system's lab.
+Results: Leave it empty, but make up something for now. I will add them soon later.
 
 Ten Lessons Learnt from this project:
 1.
