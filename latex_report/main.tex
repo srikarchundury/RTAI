@@ -42,8 +42,11 @@ The LPRNet model is a deep neural network for license plate recognition. Using t
 \subsection{Dataset}
 The CCPD2019 dataset~\cite{xu2018towards} is a comprehensive dataset for license plate recognition. It contains diverse images of license plates under various conditions. The dataset can be accessed at \datasetlink and its GitHub repository is available at \url{https://github.com/detectRecog/CCPD}.
 
-\subsection{Original Model}
+\subsection{Original Model – Our Baseline}
 The baseline LPRNet model was implemented in PyTorch and sourced from the GitHub repository at \url{https://github.com/sirius-ai/LPRNet_Pytorch}. The original model demonstrated decent accuracy but required significant improvement in terms of size and inference speed for real-world applications.
+
+I retrained this model for the CCPD2019 dataset and used it as the baseline for further optimizations. The same default parameters that of the GitHub repository were used for training.
+
 
 \section{Optimizations}
 \subsection{Size Optimizations}
