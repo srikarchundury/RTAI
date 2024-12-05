@@ -2,4 +2,6 @@ main.aux
 main.log
 main.blg
 main.fls
+main.out
+main.fdb_latexmk
 main.synctex.gz
