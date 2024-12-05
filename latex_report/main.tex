@@ -1,0 +1,110 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+% Title formatting for a professional look
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% Custom commands for convenience
+\newcommand{\datasetlink}{\url{https://drive.google.com/file/d/1rdEsCUcIUaYOVRkx5IMTRNA7PcGMmSgc/view}}
+\newcommand{\githubrepo}{\url{https://github.ncsu.edu/schundu3/RTAI}}
+
+\title{\textbf{Optimizing LPRNet for Efficient Vehicle Plate Recognition}}
+\author{
+	\textit{CSC791 Course Project Report} \\ \\
+	Srikar Chundury \\
+	\texttt{schundu3@ncsu.edu} \\
+	\vspace{1em} \\
+	Instructor: Dr. Xipeng Shen \\
+	TA/Grader: Aravinda Jatavallabha
+}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+\maketitle
+\begin{abstract}
+This report describes the optimization of the LPRNet model for vehicle plate recognition. Leveraging the CCPD2019 dataset, we performed extensive optimizations to improve accuracy, speed, and space efficiency. This document details the original model, applied optimizations, experimental setup, results, and lessons learned. All code and analysis are available on \githubrepo.
+\end{abstract}
+\vspace{1em}
+]
+
+\section{Introduction}
+The LPRNet model is a deep neural network for license plate recognition. Using the CCPD2019 dataset~\cite{xu2018towards}, we aimed to enhance the model by applying optimizations to reduce its size, improve inference speed, and maintain or enhance its accuracy.
+
+\section{Background}
+\subsection{Dataset}
+The CCPD2019 dataset~\cite{xu2018towards} is a comprehensive dataset for license plate recognition. It contains diverse images of license plates under various conditions. The dataset can be accessed at \datasetlink and its GitHub repository is available at \url{https://github.com/detectRecog/CCPD}.
+
+\subsection{Original Model}
+The baseline LPRNet model was implemented in PyTorch and sourced from the GitHub repository at \url{https://github.com/sirius-ai/LPRNet_Pytorch}. The original model demonstrated decent accuracy but required significant improvement in terms of size and inference speed for real-world applications.
+
+\section{Optimizations}
+\subsection{Size Optimizations}
+\begin{itemize}[noitemsep,topsep=0pt]
+	\item \textbf{Fine-Grained Pruning:} Removing insignificant weights while maintaining performance.
+	\item \textbf{Structured Channel Pruning:} Reducing the number of channels in convolutional layers to achieve a smaller model.
+	\item \textbf{Quantization:} Changing bit-widths to 2, 4, and 8 using PyTorch quantization utilities.
+\end{itemize}
+
+\subsection{Speed Optimizations}
+\begin{itemize}[noitemsep,topsep=0pt]
+	\item \textbf{Kernel/Operator Fusion:} Combining multiple operations into a single kernel to minimize overhead.
+	\item \textbf{Quantization for Speed:} Utilizing PyTorch's built-in tools for efficient execution.
+	\item \textbf{Mixed-Precision Inference:} Using lower precision for some calculations while maintaining accuracy.
+\end{itemize}
+
+\section{Experimental Setup}
+\begin{itemize}[noitemsep,topsep=0pt]
+	\item \textbf{Hardware:} Experiments were conducted on an NVIDIA A4000 GPU using the ARC cluster.
+	\item \textbf{Tools:} PyTorch, TVM, and ONNX were used for training, optimization, and benchmarking.
+	\item \textbf{Metrics:} Performance was evaluated using three metrics:
+	\begin{enumerate}[label=(\alph*),noitemsep,topsep=0pt]
+		\item \textbf{Accuracy:} Prediction performance on the test dataset.
+		\item \textbf{Size:} Measured in non-zero parameters (nnzs) and ONNX file size.
+		\item \textbf{Latency:} Inference time with a batch size of 120.
+	\end{enumerate}
+\end{itemize}
+
+\section{Results}
+\textbf{Placeholder:} Insert results here, including tables and charts for comparison. Summarize the impact of optimizations on accuracy, size, and speed.
+
+\section{Discussion}
+Discuss the trade-offs observed during optimization:
+\begin{itemize}[noitemsep,topsep=0pt]
+	\item Effects of pruning and quantization on accuracy.
+	\item Implications of speed improvements on overall performance.
+	\item Best practices learned during model optimization.
+\end{itemize}
+
+\section{Lessons Learned}
+\begin{enumerate}[noitemsep,topsep=0pt]
+	\item Placeholder for lesson 1.
+	\item Placeholder for lesson 2.
+	\item Placeholder for lesson 3.
+	\item Placeholder for lesson 4.
+	\item Placeholder for lesson 5.
+	\item Placeholder for lesson 6.
+	\item Placeholder for lesson 7.
+	\item Placeholder for lesson 8.
+	\item Placeholder for lesson 9.
+	\item Placeholder for lesson 10.
+\end{enumerate}
+
+\section{Conclusion}
+This project demonstrated significant improvements in LPRNet's performance through size and speed optimizations while maintaining accuracy. Further work could explore additional optimizations, such as neural architecture search.
+
+\section*{Acknowledgements}
+Thanks to Dr. Xipeng Shen and Aravinda Jatavallabha for their guidance, and the ARC cluster team for computational resources.
+
+\section*{References}
+\bibliographystyle{plain}
+\bibliography{references} % Add a references.bib file for citations.
+
+\end{document}
