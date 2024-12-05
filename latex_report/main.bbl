@@ -1,5 +1,11 @@
 \begin{thebibliography}{1}
 
+\bibitem{original_base_model}
+Sirius AI.
+\newblock Lprnet pytorch.
+\newblock \url{https://github.com/sirius-ai/LPRNet_Pytorch}, 2018.
+\newblock Accessed: 2023-10-05.
+
 \bibitem{xu2018towards}
 Zhenbo Xu, Wei Yang, Ajin Meng, Nanxue Lu, and Huan Huang.
 \newblock Towards end-to-end license plate detection and recognition: A large dataset and baseline.
