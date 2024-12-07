@@ -1,4 +1,5 @@
 \documentclass[9pt,twocolumn]{article}
+\usepackage{booktabs}
 \usepackage[a4paper,margin=1in]{geometry}
 \usepackage{graphicx}
 \usepackage{amsmath}
@@ -51,7 +52,10 @@
 	I implemented several optimization strategies categorized into model size and inference speed enhancements.
 	\textbf{Note: In all figures, the left y-axis shows inference time (seconds), and the right y-axis shows accuracy (percentage). The red line indicates the \texttt{base\_model} accuracy (96.70\%), and the blue line indicates its inference time (2.18ms). Each point represents the average of 10 runs, with error bars showing standard deviation.}
 
-	\subsection{Model Size Enhancements}
+	\subsection{Size Optimizations}
+		% to-do
+		Size optimizations aimed to reduce the model's memory footprint while preserving acceptable levels of accuracy. Fine-grained and structured pruning were employed to remove redundant weights, with retraining applied to recover accuracy losses. Quantization techniques, including 2-bit, 4-bit, and 8-bit precision, were explored, significantly reducing model size while retaining high accuracy, particularly at 8-bit precision. Kernel fusion also contributed by streamlining operations, indirectly impacting size. Combining all techniques achieved substantial size reductions, albeit with some compromises in accuracy and inference time.
+
 		\subsubsection{Fine-Grained Pruning}
 			\begin{figure*}[!h]
 				\centering
@@ -131,26 +135,79 @@
 
 					While the method offered notable improvements in speed and computational efficiency, the inability to retain accuracy poses a challenge for applications requiring precise predictions. Further investigation is needed to determine whether this issue is due to the NVIDIA RTX A4000 GPU or the model itself.
 
-\section{Overall Result Analysis}
-	\begin{figure*}[!h]
+\section{Overall Result Analysis \& Discussion}
+	% \begin{figure*}[!h]
+	% 	\centering
+	% 	\includegraphics[width=\textwidth]{images/everything_all_at_once.png}
+	% 	\caption{Comparison of all LPRNet optimizations.}
+	% 	\label{fig:everything_all_at_once}
+	% \end{figure*}
+
+	\begin{table*}[htbp]
 		\centering
-		\includegraphics[width=\textwidth]{images/everything_all_at_once.png}
-		\caption{Comparison of all LPRNet optimizations.}
-		\label{fig:everything_all_at_once}
-	\end{figure*}
+		\renewcommand{\arraystretch}{1.5}
+		\setlength{\tabcolsep}{8pt}
+		\caption{Comparison of all LPRNet optimizations}
+		\begin{tabular}{|l|c|c|c|}
+		\hline
+		\textbf{Model Optimization}         & \textbf{Accuracy (\%)} & \textbf{Inference Time (ms)} & \textbf{Size (MB)} \\ \hline
+		Fine-grained Pruned Model (0.1)      & 96.71                  & 2.182                        & 1.79               \\
+		Fine-grained Pruned Model (0.2)      & 96.89                  & 2.116                        & 1.79               \\
+		Fine-grained Pruned Model (0.3)      & 96.15                  & 2.000                        & 1.79               \\
+		Fine-grained Pruned Model (0.4)      & 94.71                  & 1.981                        & 1.79               \\
+		Fine-grained Pruned Model (0.5)      & 90.58                  & 2.018                        & 1.79               \\
+		Fine-grained Pruned Model (0.6)      & 78.83                  & 1.925                        & 1.79               \\
+		Fine-grained Pruned Model (0.7)      & 1.50                   & 1.930                        & 1.79               \\
+		Fine-grained Pruned Model (0.8)      & –                   & 2.121                        & 1.79               \\
+		Fine-grained Pruned Model (0.9)      & –                   & 2.177                        & 1.79               \\ \hline
+		Fine-grained Pruned Model (0.1 Retrained) & 87.93             & 2.054                        & 1.79               \\
+		Fine-grained Pruned Model (0.2 Retrained) & 85.90             & 2.366                        & 1.79               \\
+		Fine-grained Pruned Model (0.3 Retrained) & 86.45             & 2.165                        & 1.79               \\
+		Fine-grained Pruned Model (0.4 Retrained) & 85.27             & 2.245                        & 1.79               \\
+		Fine-grained Pruned Model (0.5 Retrained) & 84.72             & 2.343                        & 1.79               \\
+		Fine-grained Pruned Model (0.6 Retrained) & 84.49             & 2.147                        & 1.79               \\
+		Fine-grained Pruned Model (0.7 Retrained) & 84.55             & 2.110                        & 1.79               \\
+		Fine-grained Pruned Model (0.8 Retrained) & 81.27             & 2.213                        & 1.79               \\
+		Fine-grained Pruned Model (0.9 Retrained) & 69.98             & 2.216                        & 1.79               \\ \hline
+		Structured Pruned Model (0.1 Retrained)  & 83.78             & 2.139                        & 1.79               \\
+		Structured Pruned Model (0.2 Retrained)  & 86.21             & 2.226                        & 1.79               \\
+		Structured Pruned Model (0.3 Retrained)  & 83.01             & 2.259                        & 1.79               \\
+		Structured Pruned Model (0.4 Retrained)  & 78.63             & 2.254                        & 1.79               \\
+		Structured Pruned Model (0.5 Retrained)  & 78.45             & 2.369                        & 1.79               \\
+		Structured Pruned Model (0.6 Retrained)  & 75.74             & 2.395                        & 1.79               \\
+		Structured Pruned Model (0.7 Retrained)  & 71.69             & 2.360                        & 1.79               \\
+		Structured Pruned Model (0.8 Retrained)  & 64.44             & 2.295                        & 1.79               \\
+		Structured Pruned Model (0.9 Retrained)  & 66.41             & 2.414                        & 1.79               \\ \hline
+		Quantized Model (2-bit)                 & 90.85             & 2.388                        & 3.70               \\
+		Quantized Model (4-bit)                 & 95.30             & 2.360                        & 3.70               \\
+		Quantized Model (8-bit)                 & 96.58             & 2.415                        & 3.70               \\
+		Automatically Quantized Model           & 96.63             & 2.373                        & 1.79               \\ \hline
+		Kernel-fused Model                      & 96.73             & 2.198                        & 1.79               \\ \hline
+		PyTorch Optimized Model (JIT)           & 96.74             & 2.094                        & –               \\ \hline
+		Mixed Precision Model                   & –              & 2.185                        & 1.79               \\ \hline
+		All Optimizations Combined              & 94.74             & 2.245                        & –               \\ \hline
+		\end{tabular}
+		\label{tab:everything_all_at_once}
+		\end{table*}		
+
+
 	\begin{figure*}[!h]
 		\centering
 		\includegraphics[width=\textwidth]{images/overall_analysis.png}
 		\caption{Overall comparison of LPRNet optimizations in terms of accuracy, inference time, and model size.}
 		\label{fig:overall_analysis}
 	\end{figure*}
-	The base LPRNet model achieved an accuracy of 96.70\%, with an inference time of 2.18ms and a model size of 1.79MB. Fine-grained pruning, at moderate levels, slightly improved inference speed but resulted in significant accuracy degradation at higher pruning levels. Structured pruning also led to accuracy losses, with the best-pruned model achieving 86.20\%. Quantization proved highly effective, with 8-bit quantization maintaining 96.58\% accuracy, while 2-bit quantization degraded performance to 90.85\%. Kernel fusion and JIT optimizations improved inference speed to 2.09ms and 2.10ms, respectively, with minimal impact on accuracy. Combining all optimizations resulted in an accuracy of 94.74\%, highlighting the trade-offs among the methods. For a comprehensive comparison of all models, refer to Figure~\ref{fig:everything_all_at_once}. Although it appears cluttered, it provides a detailed view of how these optimizations compare with each other.
+	The base LPRNet model achieved an accuracy of 96.70\%, with an inference time of 2.18ms and a model size of 1.79MB. Fine-grained pruning, at moderate levels, slightly improved inference speed but resulted in significant accuracy degradation at higher pruning levels. Structured pruning also led to accuracy losses, with the best-pruned model achieving 86.20\%. Quantization proved highly effective, with 8-bit quantization maintaining 96.58\% accuracy, while 2-bit quantization degraded performance to 90.85\%. Kernel fusion and JIT optimizations improved inference speed to 2.09ms and 2.10ms, respectively, with minimal impact on accuracy. Combining all optimizations resulted in an accuracy of 94.74\%, highlighting the trade-offs among the methods. For a comprehensive comparison of all models, refer to Figure~\ref{tab:everything_all_at_once}. Although it appears cluttered, it provides a detailed view of how these optimizations compare with each other.
 
 	The summary of all optimizations is depicted in Figure~\ref{fig:overall_analysis}. It provides a high-level view of how the optimizations affected the three critical metrics: accuracy, inference time, and model size. While 8-bit quantization preserved accuracy with a notable size reduction, the combination of all techniques highlighted the challenges of balancing these trade-offs.
+
+	Some models could not be converted to ONNX and hence could not be evaluated for size reduction. This is because after some optimizations, the kernels generated were not supported by the ONNX runtime. For instance, the PyTorch JIT optimized model made ML IR that is understood by PyTorch but not by ONNX.
+
+	Even with changing sparsity levels in pruning, the model size remained constant at 1.79MB, although the number of non-zero parameters kept reducing with increasing sparsity levels as we saw in homework\_2. This is because the pruned weights were not removed from the model, but only set to zero. This is a limitation of the current implementation of either my work or of ONNX and should be dug deep in future work.
 		
 \section{Lessons Learned}
 	This project provided me with valuable insights into optimizing deep learning models for real-world applications. I learned that fine-grained pruning and aggressive quantization can severely degrade accuracy, highlighting the importance of choosing optimizations based on deployment requirements. Retraining pruned models can recover some lost accuracy, but it demands additional computational resources and time. Structured pruning achieved a better balance between size reduction and accuracy retention compared to fine-grained pruning. I discovered that 8-bit quantization is the most effective method for maintaining accuracy while reducing model size. Kernel fusion and JIT provided consistent speed improvements without altering the model’s architecture, making them versatile for integration. Combining multiple optimizations often led to diminishing returns, emphasizing the need for thorough evaluation. The variability of the CCPD2019 dataset was crucial for ensuring the robustness of optimized models across diverse conditions. Metrics such as inference speed and model size are equally critical for constrained environments. The effectiveness of optimizations is influenced by the underlying deep learning framework, as seen with PyTorch JIT. Custom test functions for evaluating accuracy, speed, and size were indispensable for ensuring consistency and reliability.
-		
+
 \section{Conclusion \& Future Work}
 	Optimizing LPRNet for efficient vehicle plate recognition requires a nuanced approach to balancing accuracy, speed, and size. Our experiments demonstrated that 8-bit quantization and moderate pruning levels offer promising trade-offs for real-world applications. Future work could explore advanced techniques such as neural architecture search to identify optimal configurations, as was discussed in class by Dr. Shen. Additionally, deploying optimized models on edge devices and evaluating their performance in real-time scenarios would provide valuable insights into their practical utility.
 
