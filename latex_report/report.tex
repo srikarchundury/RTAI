@@ -1,0 +1,149 @@
+\documentclass[9pt,twocolumn]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+% Title formatting for a professional look
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\title{\textbf{Optimizing LPRNet for Efficient Vehicle Plate Recognition}}
+\author{
+    \textit{CSC791 Course Project Report} \\ \\
+    Srikar Chundury \\
+    \texttt{schundu3@ncsu.edu} \\
+    \vspace{1em} \\
+    Instructor: Dr. Xipeng Shen \\
+    TA/Grader: Aravinda Jatavallabha
+}
+\date{\today}
+
+\begin{document}
+
+\twocolumn[
+\maketitle
+\begin{abstract}
+    This report presents an in-depth exploration of optimization techniques for the License Plate Recognition Network (LPRNet), aimed at improving its performance for real-world applications. Using the CCPD2019 dataset, we implemented a series of modifications, including fine-grained pruning, structured pruning, quantization, kernel fusion, and PyTorch JIT optimizations. Each optimization was evaluated in terms of accuracy, inference speed, and model size. The base LPRNet model achieved an accuracy of 96.70\%, but we found significant trade-offs among the optimization strategies. For example, 8-bit quantization maintained accuracy while improving inference speed, whereas aggressive pruning led to severe accuracy degradation. Our results underscore the challenges of balancing accuracy, speed, and size in constrained environments. This report consolidates findings with detailed analyses, figures, and lessons learned. The project repository is available at \url{https://github.ncsu.edu/schundu3/RTAI}.
+\end{abstract}
+\vspace{1em}
+]
+
+\section{Introduction}
+    License plate recognition is a critical task in modern intelligent transportation systems, with applications ranging from toll collection to automated traffic monitoring. The LPRNet model, a deep neural network designed for this purpose, has shown promise in processing diverse and challenging datasets such as CCPD2019~\cite{xu2018towards}. However, real-world deployment often demands stringent requirements on model size, inference speed, and accuracy. This project focuses on optimizing the LPRNet model to address these challenges.
+
+	Starting with the publicly available LPRNet implementation in PyTorch, we retrained the model on the CCPD2019 dataset, as the original pre-trained weights were outdated and achieved suboptimal accuracy. The retrained baseline model, referred to as the \texttt{base\_model}, achieved an accuracy of 96.70\% on the test set.
+
+    The CCPD2019 dataset is a large-scale, diverse dataset specifically designed for license plate recognition tasks. It includes images captured under various lighting and weather conditions, making it an ideal benchmark for evaluating LPRNet's robustness. The baseline LPRNet model was sourced from \cite{original_base_model}. While the original implementation provided decent accuracy (87\% with the pre-trained weights), it required significant retraining and testing on the CCPD2019 dataset to serve as a viable starting point for optimization. 
+
+    Our retraining efforts involved modifying the repository to incorporate test functions that measured the accuracy, inference speed, and ONNX file size of the saved model. These enhancements allowed us to systematically benchmark the impact of each optimization on the \texttt{base\_model} while maintaining consistent hyperparameters such as learning rate, batch size, and number of epochs.
+
+	This report is structured as follows– we first give a brief background on what LPRNet is, what layers it constitutes, and how it is trained. We then describe the platform used for our experiments, including the hardware and software configurations. Next, we detail the optimization techniques implemented, categorized into model size and inference speed enhancements. Unlike traditional conference papers, we include the results (accuracy, inference latency, and model size) along with methodology of each optimization strategy implemented. Finally, we discuss the lessons learned from this project and conclude with future directions.
+
+\section{Background}
+% To-Do: Add a brief background on LPRNet, its architecture, and training process. Show pictures!
+
+\section{Platform For Course Project}
+	All experiments were conducted on an NVIDIA A4000 GPU using the ARC cluster. PyTorch was the primary framework for training and optimization, while ONNX and TVM were used for benchmarking. The metrics for evaluation included accuracy (on the CCPD2019 test set), inference latency (batch size of 120), and model size (measured in ONNX file size). The results of each optimization technique were systematically compared to the \texttt{base\_model} for consistency.
+	Due to time constraints, I have not been able to test the model on a mobile device.
+
+\section{Optimizations Implemented}
+	We implemented several optimization strategies categorized into model size and inference speed enhancements.
+	\subsection{Model Size Enhancements}
+		\subsubsection{Fine-Grained Pruning}
+			\begin{figure*}[!h]
+				\centering
+				\includegraphics[width=\textwidth]{images/fine_grained_analysis.png}
+				\caption{Analysis of accuracy and speed after fine-grained pruning.}
+				\label{fig:fine_grained_analysis}
+			\end{figure*}
+			Figure~\ref{fig:fine_grained_analysis} illustrates the effect of fine-grained pruning on accuracy and inference speed. At lower pruning thresholds, the speed improved with minimal accuracy loss. However, at higher thresholds, significant accuracy degradation was observed, making this technique less suitable for aggressive compression.
+
+			To achieve these results, we implemented a magnitude\-based fine\-grained pruning approach, which operates by removing weights in a neural network layer based on their magnitude. Specifically, weights with smaller absolute values are pruned to encourage sparsity while preserving the most significant connections.
+
+			The pruning process involves computing a mask for each layer of the model, where weights below a dynamically determined threshold are set to zero. This threshold is computed based on the desired sparsity level, defined as the ratio of pruned weights to the total number of weights. The implementation ensures compatibility with both convolutional and fully connected layers.
+
+			We tested various sparsity levels ranging from \textbf{10\%} to \textbf{90\%} using the \texttt{FineGrainedPruner} class. The class iterates through model parameters, applying the pruning mask to each eligible layer. Pruned models were evaluated without additional fine-tuning to assess the immediate impact of pruning on model performance and inference speed.
+
+			These results suggest that fine-grained pruning is effective at moderate sparsity levels but becomes detrimental at extreme sparsity levels due to the loss of important weight connections.
+
+		\subsubsection{Retrained Fine-grained Pruned Models}
+			\begin{figure*}[!h]
+				\centering
+				\includegraphics[width=\textwidth]{images/fine_grained_retrained_analysis.png}
+				\caption{Accuracy improvements after retraining fine-grained pruned models.}
+				\label{fig:fine_grained_retrained_analysis}
+			\end{figure*}
+			The pruned models were retrained on a reduced dataset to expedite experimentation, using a batch size of \textbf{128} and an initial learning rate of \textbf{0.001} with a scheduled decay over \textbf{2 epochs}. The process employed the \texttt{Adam} optimizer and \texttt{CTCLoss} to optimize sequence alignment tasks like license plate recognition. Periodic evaluations with greedy decoding ensured alignment with performance goals, while custom loaders efficiently handled variable-length sequences. As shown in Figure~\ref{fig:fine_grained_retrained_analysis}, retraining mitigated accuracy loss, although a trade-off between model compression and accuracy remained.
+		
+		\subsubsection{Structured Pruning}
+			\begin{figure*}[!h]
+				\centering
+				\includegraphics[width=\textwidth]{images/structured_pruning_analysis.png}
+				\caption{Analysis of structured pruning on accuracy and inference time.}
+				\label{fig:structured_pruning_analysis}
+			\end{figure*}
+			Structured pruning focuses on reducing model complexity by selectively removing channels from convolutional layers, guided by their L1-norm values. Channels with the smallest contributions are pruned based on a specified sparsity level, which defines the fraction of channels to be removed. This approach ensures that the most critical features are retained, preserving the overall representational capacity of the model while achieving significant size reduction.
+
+			Pruned models were initially evaluated without retraining, revealing a substantial accuracy drop due to the aggressive reduction in parameters. To mitigate this, the pruned models were systematically retrained using the previously described process. This fine-tuning step allowed the models to regain a significant portion of their lost accuracy, demonstrating the efficacy of retraining in compensating for pruning-induced degradation.
+			
+			Figure~\ref{fig:structured_pruning_analysis} illustrates the results of structured pruning across different sparsity levels. The approach yielded models with a balanced trade-off between accuracy, speed, and size, highlighting its utility in resource-constrained settings. The experiments confirmed that structured pruning, combined with retraining, is an effective strategy for optimizing deep learning models.
+
+		\subsubsection{Quantization}
+			\begin{figure*}[!h]
+				\centering
+				\includegraphics[width=\textwidth]{images/quantized_model_analysis.png}
+				\caption{Impact of quantization on model accuracy and size.}
+				\label{fig:quantized_model_analysis}
+			\end{figure*}
+			Quantization is an effective technique for reducing model size and improving computational efficiency by lowering the bit-width of weights and activations. In my implementation, I designed a quantized version of LPRNet, integrating custom quantized convolutional layers and blocks using the \texttt{Brevitas} library for precision control. Specifically, I implemented a \texttt{QuantSmallBasicBlock} with 2D quantized convolutions, supporting bit-width configuration, and combined it into the quantized LPRNet. This network includes multiple stages of quantized feature extraction, context-aware pooling, and normalization layers. Additionally, I experimented with PyTorch's native quantization API to benchmark performance. Notably, 8-bit quantization preserved near-baseline accuracy while achieving substantial reductions in model size and moderate improvements in inference speed, as depicted in Figure~\ref{fig:quantized_model_analysis}.
+			Lower bit-widths, such as 2\-bit quantization, resulted in severe accuracy degradation due to the limited representational capacity of the model. To ensure optimal performance at 8-bit precision, models were carefully tuned, and a fine balance between accuracy and efficiency was achieved. The quantized implementation, represented by the \texttt{automatically\_quantized\_model}, underscores the trade\-offs inherent in quantization strategies, demonstrating its potential to significantly optimize deep learning models for deployment in resource\-constrained environments.
+
+	\subsection{Speed Optimizations}
+		Speed optimizations targeted faster inference times without compromising accuracy. Kernel fusion and PyTorch JIT optimizations combined operations to reduce overhead and improve computational efficiency. Mixed precision inference was also explored, but it failed to maintain meaningful accuracy in this context. Combining all optimizations yielded mixed results, with significant speed improvements but notable trade-offs in accuracy.
+		
+		\begin{figure*}[!h]
+			\centering
+			\includegraphics[width=\textwidth]{images/kernelfusion_pytorch_mixedp_analysis.png}
+			\caption{Kernel fusion and mixed precision analysis on speed and accuracy.}
+			\label{fig:kernelfusion_pytorch_mixedp_analysis}
+		\end{figure*}
+		\subsubsection{Kernel Fusion}
+			Kernel fusion analysis is shown in Figure~\ref{fig:kernelfusion_pytorch_mixedp_analysis}. This technique combined operations to reduce overhead and improve computational efficiency. Kernel fusion improved inference speed without affecting accuracy or model size.
+		\subsubsection{PyTorch JIT}
+			PyTorch JIT optimization, as shown in Figure~\ref{fig:kernelfusion_pytorch_mixedp_analysis}, improved inference speed without affecting accuracy or model size. This technique was particularly effective in reducing overhead and enhancing computational efficiency.
+		\subsubsection{Mixed Precision}
+			Our experiments with mixed precision inference revealed that this technique failed to maintain accuracy while improving speed. The results are shown in Figure~\ref{fig:kernelfusion_pytorch_mixedp_analysis}.
+
+\section{Overall Result Analysis}
+	\begin{figure*}[!h]
+		\centering
+		\includegraphics[width=\textwidth]{images/overall_analysis.png}
+		\caption{Overall comparison of LPRNet optimizations in terms of accuracy, inference time, and model size.}
+		\label{fig:overall_analysis}
+	\end{figure*}
+	The base LPRNet model achieved an accuracy of 96.70\%, with an inference time of 2.18ms and a model size of 1.79MB. Fine-grained pruning, at moderate levels, slightly improved inference speed but caused severe accuracy degradation at higher pruning levels. Structured pruning also led to accuracy losses, with the best pruned model achieving 86.20\%. Quantization proved highly effective, with 8-bit quantization maintaining 96.58\% accuracy and 2-bit quantization degrading performance to 90.85\%. Kernel fusion and JIT optimizations improved inference speed to 2.09ms and 2.10ms, respectively, but had minimal impact on accuracy. Combining all optimizations resulted in a 94.74\% accuracy, indicating trade-offs among the methods.
+		
+\section{Discussion}
+	The results of this study are presented through visual analyses that demonstrate the impact of each optimization technique on LPRNet. Each figure provides insights into the trade-offs between accuracy, inference time, and model size.
+
+	The summary of all optimizations is depicted in Figure~\ref{fig:overall_analysis}. It provides a high-level view of how the optimizations affected the three critical metrics: accuracy, inference time, and model size. While 8-bit quantization preserved accuracy with a notable size reduction, the combination of all techniques highlighted the challenges of balancing these trade-offs.
+		
+\section{Lessons Learned}
+	This project provided me with valuable insights into optimizing deep learning models for real-world applications. I learned that fine-grained pruning and aggressive quantization can severely degrade accuracy, highlighting the importance of choosing optimizations based on deployment requirements. Retraining pruned models can recover some lost accuracy, but it demands additional computational resources and time. Structured pruning achieved a better balance between size reduction and accuracy retention compared to fine-grained pruning. I discovered that 8-bit quantization is the most effective method for maintaining accuracy while reducing model size. Kernel fusion and JIT provided consistent speed improvements without altering the model’s architecture, making them versatile for integration. Combining multiple optimizations often led to diminishing returns, emphasizing the need for thorough evaluation. The variability of the CCPD2019 dataset was crucial for ensuring the robustness of optimized models across diverse conditions. Metrics such as inference speed and model size are equally critical for constrained environments. The effectiveness of optimizations is influenced by the underlying deep learning framework, as seen with PyTorch JIT. Custom test functions for evaluating accuracy, speed, and size were indispensable for ensuring consistency and reliability.
+		
+\section{Conclusion}
+	Optimizing LPRNet for efficient vehicle plate recognition requires a nuanced approach to balancing accuracy, speed, and size. Our experiments demonstrated that 8-bit quantization and moderate pruning levels offer promising trade-offs for real-world applications. Future work could explore advanced techniques such as neural architecture search to identify optimal configurations, as was discussed in class by Dr. Shen. Additionally, deploying optimized models on edge devices and evaluating their performance in real-time scenarios would provide valuable insights into their practical utility.
+
+\section*{Acknowledgements}
+	I extend my sincere gratitude to Dr. Xipeng Shen for introducing the concepts of Machine Learning Compilation (MLC), optimization through immersive google colab notebooks class readings, paper presentations and regular teaching sessions. I would also like to thank the TA/Grader Aravinda Jatavallabha for his in-time and accurate grading of projects with good feedback.
+	Overall, I enjoyed the CSC791 course has equipped me with a deeper understanding of deep learning optimization techniques and their implications for real-world applications.
+
+\section*{Disclosure}
+	Some of the text in this document has been grammar corrected by publicly available large language models.
+
+\bibliographystyle{plain}
+\bibliography{references} % Add a references.bib file for citations.
+
+\end{document}
