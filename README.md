@@ -5,7 +5,7 @@ This is the course project for **CSC591/791: Real-time AI**, instructed by **Dr.
 ## File Structure
 
 - **CourseProject_LPRNet.pdf**: Detailed project problem statement shared by Dr. Shen.
-- **report.pdf**: My report with optimizations and answers to the required questions asked in the project.
+- **[report.pdf](./latex_report/report.pdf)**: My report with optimizations and answers to the required questions asked in the project.
 - **efficient_vehicle_recognition.ipynb**: All-in-one Jupyter notebook for optimizations, data analysis and visualization!
 - **latex_report**: Folder containing LaTeX report files
   - **main.tex**: Main LaTeX file for the report
